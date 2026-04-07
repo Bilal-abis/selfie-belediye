@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Belediye Selfie</title>
+<style>
+body { margin:0; text-align:center; font-family:Arial; }
+video, canvas { width:100%; max-width:400px; }
+button { padding:10px 20px; font-size:18px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<h3>Hatıra Fotoğrafı Çek</h3>
+
+<video id="video" autoplay playsinline></video>
+<br>
+<button onclick="takePhoto()">Fotoğraf Çek</button>
+<br><br>
+<canvas id="canvas"></canvas>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const context = canvas.getContext('2d');
+
+// Kamera aç
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+.then(stream => { video.srcObject = stream; });
+
+// Arka plan resmi
+const bg = new Image();
+bg.src = "arka_plan.png"; // Canva’dan indirdiğin görsel
+
+function takePhoto() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    // önce arka plan
+    context.drawImage(bg, 0, 0, canvas.width, canvas.height);
+
+    // sonra kamera görüntüsü
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // indir
+    const link = document.createElement('a');
+    link.download = 'selfie.png';
+    link.href = canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>
